@@ -1,0 +1,17 @@
+flowchart LR
+    A[Event Producers] -->|JSON events| B[Google Cloud Pub/Sub]
+    B --> C[Apache Beam on Dataflow]
+    C --> D[Parse and Validate]
+    D -->|Invalid| DLQ[Dead-letter output]
+    D -->|Valid| E[Deduplicate by event_id]
+    E --> F[Event-time timestamps]
+    F --> G[5-minute fixed windows]
+    G --> H[Late-data handling / allowed lateness]
+    H --> I[Aggregate by event_type and region]
+    E --> J[Valid event sink]
+    I --> K[Windowed analytics sink]
+    DLQ --> L[(BigQuery dead_letter_events)]
+    J --> M[(BigQuery valid_events)]
+    K --> N[(BigQuery windowed_analytics)]
+    M --> O[Analytics SQL / dashboards]
+    N --> O

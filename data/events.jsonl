@@ -1,0 +1,16 @@
+{"event_id": "evt-001", "event_type": "purchase", "event_timestamp": "2026-01-15T10:00:00Z", "region": "north", "amount": 120.5, "currency": "USD", "user_id": "user-001", "source": "web-checkout"}
+{"event_id": "evt-002", "event_type": "purchase", "event_timestamp": "2026-01-15T10:01:03Z", "region": "north", "amount": 49.99, "currency": "USD", "user_id": "user-002", "source": "web-checkout"}
+{"event_id": "evt-003", "event_type": "refund", "event_timestamp": "2026-01-15T10:04:06Z", "region": "south", "amount": 20.0, "currency": "USD", "user_id": "user-003", "source": "web-checkout"}
+{"event_id": "evt-004", "event_type": "login", "event_timestamp": "2026-01-15T10:02:09Z", "region": "west", "amount": 0, "currency": "USD", "user_id": "user-004", "source": "web-checkout"}
+{"event_id": "evt-005", "event_type": "purchase", "event_timestamp": "2026-01-15T10:05:12Z", "region": "south", "amount": 75.25, "currency": "USD", "user_id": "user-005", "source": "web-checkout"}
+{"event_id": "evt-006", "event_type": "purchase", "event_timestamp": "2026-01-15T10:06:15Z", "region": "east", "amount": 199.0, "currency": "USD", "user_id": "user-001", "source": "web-checkout"}
+{"event_id": "evt-007", "event_type": "refund", "event_timestamp": "2026-01-15T10:03:18Z", "region": "north", "amount": 15.0, "currency": "USD", "user_id": "user-002", "source": "web-checkout"}
+{"event_id": "evt-008", "event_type": "login", "event_timestamp": "2026-01-15T10:08:21Z", "region": "north", "amount": 0, "currency": "USD", "user_id": "user-003", "source": "web-checkout"}
+{"event_id": "evt-009", "event_type": "purchase", "event_timestamp": "2026-01-15T10:09:24Z", "region": "west", "amount": 310.1, "currency": "USD", "user_id": "user-004", "source": "web-checkout"}
+{"event_id": "evt-010", "event_type": "refund", "event_timestamp": "2026-01-15T10:07:27Z", "region": "east", "amount": 12.5, "currency": "USD", "user_id": "user-005", "source": "web-checkout"}
+{"event_id": "evt-011", "event_type": "purchase", "event_timestamp": "2026-01-15T10:11:30Z", "region": "north", "amount": 80.0, "currency": "USD", "user_id": "user-001", "source": "web-checkout"}
+{"event_id": "evt-012", "event_type": "login", "event_timestamp": "2026-01-15T10:12:33Z", "region": "south", "amount": 0, "currency": "USD", "user_id": "user-002", "source": "web-checkout"}
+{"event_id": "evt-001", "event_type": "purchase", "event_timestamp": "2026-01-15T10:00:00Z", "region": "north", "amount": 120.5, "currency": "USD", "user_id": "user-001", "source": "web-checkout"}
+{"event_id": "bad-001", "event_type": "purchase", "event_timestamp": "2026-01-15T10:00:00", "region": "north", "amount": 10}
+{"event_id": "bad-002", "event_type": "purchase", "event_timestamp": "2026-01-15T10:00:00Z", "region": "north", "amount": "NaN"}
+{not valid json
