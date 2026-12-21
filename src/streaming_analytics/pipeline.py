@@ -10,6 +10,7 @@ from pathlib import Path
 import apache_beam as beam
 from apache_beam.options.pipeline_options import PipelineOptions
 from apache_beam.transforms.window import FixedWindows
+from apache_beam.runners.direct.direct_runner import BundleBasedDirectRunner
 
 from .transforms import AggregateEvents, FormatWindowedAggregate, KeepFirstPerEventId, ParseValidate, event_to_keyed, to_json_line
 
@@ -25,8 +26,10 @@ def run(input_path: str, output_dir: str, allowed_lateness: int = 600) -> None:
     """Run the reproducible bounded local demo and write three JSONL outputs."""
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
-    options = PipelineOptions(runner="DirectRunner", save_main_session=True)
-    with beam.Pipeline(options=options) as pipeline:
+    options = PipelineOptions(flags=[], save_main_session=True)
+    with beam.Pipeline(
+    runner=BundleBasedDirectRunner(),
+    options=options ) as pipeline:
         parsed = (
             pipeline
             | "ReadJSONL" >> beam.io.ReadFromText(input_path)
