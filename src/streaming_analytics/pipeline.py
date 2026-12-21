@@ -29,7 +29,9 @@ def run(input_path: str, output_dir: str, allowed_lateness: int = 600) -> None:
     options = PipelineOptions(flags=[], save_main_session=True)
     with beam.Pipeline(
     runner=BundleBasedDirectRunner(),
-    options=options ) as pipeline:
+    options=options 
+    ) as pipeline:
+       
         parsed = (
             pipeline
             | "ReadJSONL" >> beam.io.ReadFromText(input_path)
