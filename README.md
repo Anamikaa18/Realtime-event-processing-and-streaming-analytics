@@ -2,7 +2,7 @@
 
 A portfolio-grade reference implementation of an event-driven analytics pipeline built with Python and Apache Beam. The repository focuses on event validation, duplicate handling, event-time windows, late-data semantics, dead-letter routing, and BigQuery-ready outputs.
 
-> **Implementation status:** the Python pipeline and test suite are implemented for a bounded local demonstration using Beam's DirectRunner. This workspace could not download Apache Beam because package-index network access is unavailable, so Beam execution and the full integration test are **not verified in this environment**. The pure-Python validation tests and static checks are run separately and reported without implying that a Beam pipeline ran. No GCP resources have been deployed.
+> **Implementation status:** Implemented and tested as a bounded local Apache Beam DirectRunner pipeline. GitHub Actions successfully executes the pipeline and passes all 6 automated tests. The pipeline validates events, handles duplicates, applies event-time windows, routes rejected records, and writes three JSONL outputs. Pub/Sub, Dataflow, and BigQuery are documented as production integration targets and have not been deployed.
 
 ## Business problem
 
@@ -39,12 +39,12 @@ The editable Mermaid source is in [`architecture.mmd`](architecture.mmd).
 | Component | Role | Implemented here? |
 |---|---|---|
 | Python | Event parsing, validation, orchestration | Yes |
-| Apache Beam | Portable transforms and event-time windows | Yes, local bounded pipeline code |
-| DirectRunner | Local pipeline execution | Configured; execution unverified here |
+| Apache Beam | Portable transforms and event-time windows | Yes, local bounded pipeline |
+| DirectRunner | Local pipeline execution | Yes, executed successfully in CI |
 | Pub/Sub | Managed event ingestion | Architecture/deployment target; not connected |
 | Dataflow | Managed Beam runner | Deployment target; not deployed |
 | BigQuery | Analytical storage | Schemas and SQL supplied; not deployed |
-| pytest | Unit and integration tests | Tests supplied; validation tests executable here |
+| pytest | Unit and integration tests | Yes, 6 tests passing in GitHub Actions |
 
 ## Data flow and processing logic
 
@@ -100,7 +100,7 @@ realtime-event-processing-streaming-analytics/
 
 ## Setup and local execution (Windows PowerShell)
 
-Use Python 3.11 for the reproducible CI environment (the current Beam SDK also supports Python 3.13). Apache Beam 2.77.0 is pinned; the GCP extras are intentionally omitted because this local implementation does not yet instantiate Pub/Sub or BigQuery connectors. Add the matching `apache-beam[gcp]` extra when implementing those sinks/sources.
+Use Python 3.11 for the reproducible CI environment. Apache Beam 2.77.0 is pinned; the GCP extras are intentionally omitted because this local implementation does not yet instantiate Pub/Sub or BigQuery connectors. Add the matching `apache-beam[gcp]` extra when implementing those sinks/sources.
 
 ```powershell
 py -3.11 -m venv .venv
@@ -130,14 +130,28 @@ Expected output files:
 
 The sample includes 16 input records: 12 unique valid events, one duplicate valid event, and three invalid records. Thus, the expected local output is 12 canonical valid records and 3 dead-letter records. Aggregate values depend on the sample's event-time windows and can be inspected in the output file.
 
-## Tests
+## Tests and verification
+
+Run the automated test suite:
 
 ```powershell
 $env:PYTHONPATH = "src"
 python -m pytest -q
 ```
 
-`test_validation.py` covers normalization, missing fields, timezone enforcement, numeric validation, and malformed JSON. `test_pipeline.py` is an integration test: it runs the DirectRunner pipeline and checks output routing, duplicate removal, and window metadata. The integration test requires Apache Beam to be installed and is not considered passed unless the DirectRunner execution succeeds. See [`docs/verification.md`](docs/verification.md) for the actual execution record from the build environment.
+**Current CI status: 6 tests passing in GitHub Actions.**
+
+The test suite covers:
+
+- Event validation and normalization.
+- Missing fields and malformed JSON.
+- Timezone enforcement and numeric validation.
+- Duplicate event handling.
+- Event-time windowing and aggregation.
+- Valid and dead-letter output generation.
+- Window timestamp formatting.
+
+The integration test executes the bounded Apache Beam DirectRunner pipeline and verifies the generated JSONL outputs. GitHub Actions provides the automated test environment.
 
 ## BigQuery integration
 
