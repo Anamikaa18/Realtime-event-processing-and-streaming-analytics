@@ -70,15 +70,22 @@ class AggregateEvents(beam.CombineFn):
         return {"event_count": count, "transaction_amount": float(total.quantize(Decimal("0.01")))}
 
 
+
 class FormatWindowedAggregate(beam.DoFn):
     def process(self, item, window=beam.DoFn.WindowParam):
         (event_type, region, currency), metrics = item
+
         yield {
-            "window_start": window.start.to_utc_datetime().isoformat().replace("+00:00", "Z"),
-            "window_end": window.end.to_utc_datetime().isoformat().replace("+00:00", "Z"),
+            "window_start": window.start.to_utc_datetime().strftime(
+                "%Y-%m-%dT%H:%M:%SZ"
+            ),
+            "window_end": window.end.to_utc_datetime().strftime(
+                "%Y-%m-%dT%H:%M:%SZ"
+            ),
             "event_type": event_type,
             "region": region,
             "event_count": metrics["event_count"],
             "transaction_amount": metrics["transaction_amount"],
             "currency": currency,
         }
+
