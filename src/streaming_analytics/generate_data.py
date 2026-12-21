@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def generate(path: str = "data/events.jsonl") -> int:
-    base = datetime(2026, 1, 15, 10, 0, tzinfo=timezone.utc)
+    base = datetime.now(timezone.utc).replace(second=0, microsecond=0) - timedelta(minutes=1)
     rows = []
     specs = [
         ("purchase", "north", 120.50), ("purchase", "north", 49.99),
