@@ -61,12 +61,43 @@ def run(input_path: str, output_dir: str, allowed_lateness: int = 600) -> None:
         )
 
         # Aggregate the deduplicated events.
+        
+        # Aggregate the deduplicated events.
         aggregates = (
             deduplicated
             | "KeyByTypeAndRegion" >> beam.Map(event_to_keyed)
             | "CombineWithinWindow" >> beam.CombinePerKey(AggregateEvents())
             | "BuildWindowAggregate" >> beam.ParDo(FormatWindowedAggregate())
         )
+
+        # Write all three outputs.
+        _ = (
+            deduplicated
+            | "WriteValidEvents" >> beam.Map(to_json_line)
+            | "ValidJSONL" >> beam.io.WriteToText(
+                str(out / "valid_events.jsonl"),
+                shard_name_template=""
+            )
+        )
+
+        _ = (
+            rejected
+            | "WriteRejectedEvents" >> beam.Map(to_json_line)
+            | "RejectedJSONL" >> beam.io.WriteToText(
+                str(out / "dead_letter.jsonl"),
+                shard_name_template=""
+            )
+        )
+
+        _ = (
+            aggregates
+            | "WriteAggregates" >> beam.Map(to_json_line)
+            | "AggregateJSONL" >> beam.io.WriteToText(
+                str(out / "windowed_analytics.jsonl"),
+                shard_name_template=""
+            )
+        )
+
         """Local DirectRunner pipeline; Pub/Sub/Dataflow deployment is documented separately."""
 from __future__ import annotations
 
