@@ -13,7 +13,10 @@ def test_local_pipeline_routes_deduplicates_and_aggregates(tmp_path):
     generate(str(source))
     output = tmp_path / "out"
     run(str(source), str(output))
-    print("OUTPUT DIRECTORY:", list(output.iterdir()))
+
+    print("OUTPUT DIRECTORY EXISTS:", output.exists())
+    print("OUTPUT FILES:", sorted(p.name for p in output.glob("*")))
+
     valid = read_jsonl(output / "valid_events.jsonl")
     rejected = read_jsonl(output / "dead_letter.jsonl")
     aggregates = read_jsonl(output / "windowed_analytics.jsonl")
