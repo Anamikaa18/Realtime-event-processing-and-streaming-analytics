@@ -35,33 +35,35 @@ def run(input_path: str, output_dir: str, allowed_lateness: int = 600) -> None:
         valid = parsed.valid
         rejected = parsed.rejected
 
-        # This GroupByKey deduplication is intentionally bounded-demo logic.
-        deduplicated = (
-            valid
-            | "KeyByEventId" >> beam.Map(lambda event: (event["event_id"], event))
-            | "GroupDuplicateIds" >> beam.GroupByKey()
-            | "KeepFirstEvent" >> beam.ParDo(KeepFirstPerEventId())
-        )
-
-        timestamped = deduplicated | "AssignEventTimestamps" >> beam.Map(
+       
+        # Assign event timestamps before applying event-time windows.
+        timestamped = valid | "AssignEventTimestamps" >> beam.Map(
             lambda event: beam.window.TimestampedValue(
                 event,
                 event_timestamp_seconds(event),
             )
         )
+
+        # Apply five-minute event-time windows before deduplication.
         windowed = timestamped | "FiveMinuteEventTimeWindows" >> beam.WindowInto(
             FixedWindows(300), allowed_lateness=allowed_lateness
         )
-        aggregates = (
+
+        # Deduplicate events within each event-time window.
+        deduplicated = (
             windowed
+            | "KeyByEventId" >> beam.Map(lambda event: (event["event_id"], event))
+            | "GroupDuplicateIds" >> beam.GroupByKey()
+            | "KeepFirstEvent" >> beam.ParDo(KeepFirstPerEventId())
+        )
+
+        # Aggregate the deduplicated events.
+        aggregates = (
+            deduplicated
             | "KeyByTypeAndRegion" >> beam.Map(event_to_keyed)
             | "CombineWithinWindow" >> beam.CombinePerKey(AggregateEvents())
             | "BuildWindowAggregate" >> beam.ParDo(FormatWindowedAggregate())
         )
-
-        _ = deduplicated | "WriteValidEvents" >> beam.Map(to_json_line) | "ValidJSONL" >> beam.io.WriteToText(str(out / "valid_events.jsonl"), shard_name_template="")
-        _ = rejected | "WriteRejectedEvents" >> beam.Map(to_json_line) | "RejectedJSONL" >> beam.io.WriteToText(str(out / "dead_letter.jsonl"), shard_name_template="")
-        _ = aggregates | "AggregateJSONL" >> beam.Map(to_json_line) | "WriteAggregates" >> beam.io.WriteToText(str(out / "windowed_analytics.jsonl"), shard_name_template="")
 
 
 def main() -> None:
